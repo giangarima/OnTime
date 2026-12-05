@@ -3,7 +3,7 @@
 	"info": {
 		"title": "On Time API",
 		"version": "1.0.0",
-		"description": "API do sistema de ponto eletrônico. Implementada via SvelteKit +server.ts com persistência em PostgreSQL via Prisma. Autenticação por JWT (HS256, validade 12h) enviado no header Authorization: Bearer `<token>`. Use POST /auth/login e o botão Authorize.\n\nTodas as entidades são escopadas por empresa (multi-tenant): o admin só enxerga dados da própria empresa.\n**Credenciais de teste (seed):**\n- Admin: admin@empresa1.com | Senha123\n- RH (admin + colaborador): eduarda@empresa1.com | Senha123\n- Colaboradores: `<primeironome>@empresa1.com` | Senha123 (o login também aceita CPF)"
+		"description": "API do sistema de ponto eletrônico. Implementada via SvelteKit +server.ts com persistência em PostgreSQL via Prisma. Autenticação por JWT (HS256, validade 12h) enviado no header Authorization: Bearer `<token>`. Use POST /auth/login e o botão Authorize.\n\nTodas as entidades são escopadas por empresa (multi-tenant): o admin só enxerga dados da própria empresa.\n**Credenciais de teste (seed):**\n- Admin: admin@empresa1.com | Senha123\n- RH (admin + colaborador): eduarda@empresa1.com | Senha123\n- Colaboradores (por CPF): 26668581544 (Adriana) ou 63012049487 (Eduarda) | Senha123\n\nNa tela de login, admin entra por e-mail e colaborador por CPF; o endpoint aceita os dois."
 	},
 	"servers": [
 		{ "url": "/api", "description": "Mesmo endereço desta página" },
@@ -83,8 +83,8 @@
 				"properties": {
 					"identifier": {
 						"type": "string",
-						"description": "E-mail ou CPF do usuário",
-						"example": "adriana@empresa1.com"
+						"description": "E-mail (admin) ou CPF, só dígitos ou com máscara (colaborador)",
+						"example": "26668581544"
 					},
 					"password": { "type": "string", "format": "password", "example": "Senha123" }
 				}
@@ -1526,7 +1526,7 @@
 								"type": "object",
 								"required": ["identifier"],
 								"properties": {
-									"identifier": { "type": "string", "example": "adriana@empresa1.com" }
+									"identifier": { "type": "string", "example": "26668581544" }
 								}
 							}
 						}
