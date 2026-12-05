@@ -27,6 +27,7 @@ Projeto desenvolvido para a disciplina de **Projeto de Desenvolvimento II** da *
 ## 🔗 Links Principais
 
 - 🌐 **Acesso ao OnTime:** https://dev.ontime.net.br
+- 📘 **Documentação da API (Swagger):** https://dev.ontime.net.br/api-docs
 - 💻 **GitHub:** *https://github.com/giangarima/OnTime*
 - 💻 **GitLab:** *https://gitlab.com/senac-projetos-de-desenvolvimento/2026-1-angelo-gian/controle_ponto*
 - 🗂️ **Trello:** *https://trello.com/b/aX6doi72/ontime-pdii*
@@ -154,13 +155,13 @@ Nossa solução atende desde **Micro e Pequenas Empresas** (que buscam sair do c
 ## 🔐 Credenciais de Teste
 
 Valem no **staging** (branch `dev`) e no ambiente local, que rodam o seed de demonstração. A
-produção não tem dados de teste. Senha `Senha123` para todos. O login também aceita CPF no lugar
-do e-mail.
+produção não tem dados de teste. Senha `Senha123` para todos. Na tela de login, a aba
+**Administrador** entra por e-mail e a aba **Colaborador** entra por CPF.
 
-| 👤Usuário         | 🔑Identificador       | 🏷️Papel             |
-| ----------------- | --------------------- | ------------------- |
-| Administrador     | admin@empresa1.com    | admin               |
-| Eduarda Lins (RH) | eduarda@empresa1.com  | admin + colaborador |
-| Colaboradores     | `<nome>@empresa1.com` | colaborador         |
+| 👤Usuário         | 🔑Administrador (e-mail) | 🔑Colaborador (CPF) | 🏷️Papel             |
+| ----------------- | ------------------------ | ------------------- | ------------------- |
+| Administrador     | admin@empresa1.com       | —                   | admin               |
+| Eduarda Lins (RH) | eduarda@empresa1.com     | 630.120.494-87      | admin + colaborador |
+| Adriana Ramalho   | —                        | 266.685.815-44      | colaborador         |
 
 ---
