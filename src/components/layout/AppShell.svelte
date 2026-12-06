@@ -1,7 +1,9 @@
 <!--
   @component AppShell
   @description Layout principal autenticado: sidebar dark fixa (desktop) +
-  topbar e bottom-nav (mobile, < 640px).
+  topbar no mobile. O colaborador navega pela bottom-nav (< 640px, três itens);
+  o admin, com quinze itens, abre a própria sidebar como gaveta pelo botão de
+  menu (< 1024px, onde os 260px da sidebar fixa já apertam as tabelas).
 -->
 <script lang="ts">
 	import { page } from '$app/state';
@@ -105,8 +107,49 @@
 				: navAdmin
 			: NAV_COLAB
 	);
-	/** Lista plana para a navegação compacta do mobile, que não tem cabeçalho. */
+	/** Lista plana para a bottom-nav do colaborador, que não tem cabeçalho. */
 	const navItems = $derived(navGrupos.flatMap((g) => g.itens));
+
+	/** Gaveta do admin no mobile/tablet (a bottom-nav não comporta o menu dele). */
+	let menuAberto = $state(false);
+
+	// Fecha ao navegar: o clique no item já leva à página.
+	$effect(() => {
+		void page.url.pathname;
+		menuAberto = false;
+	});
+
+	// Com a gaveta aberta, a página por trás não rola, e o botão do chat do assistente
+	// (widget externo, fora do .shell) não fica por cima do menu.
+	$effect(() => {
+		if (!menuAberto) return;
+		const anterior = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+		document.body.classList.add('menu-aberto');
+		return () => {
+			document.body.style.overflow = anterior;
+			document.body.classList.remove('menu-aberto');
+		};
+	});
+
+	/** Menu do avatar na topbar (mobile): quem é e o Sair, que a sidebar oculta levava. */
+	let contaAberta = $state(false);
+	let contaEl = $state<HTMLElement>();
+
+	$effect(() => {
+		void page.url.pathname;
+		contaAberta = false;
+	});
+
+	function aoTeclar(e: KeyboardEvent): void {
+		if (e.key !== 'Escape') return;
+		menuAberto = false;
+		contaAberta = false;
+	}
+
+	function aoClicarFora(e: MouseEvent): void {
+		if (contaAberta && contaEl && !contaEl.contains(e.target as Node)) contaAberta = false;
+	}
 
 	const initials = $derived(
 		$user
@@ -133,11 +176,21 @@
 	}
 </script>
 
-<div class="shell">
-	<aside class="sidebar">
+<svelte:window onkeydown={aoTeclar} onclick={aoClicarFora} />
+
+<div class="shell" class:shell--gaveta={$isAdmin} class:is-aberto={menuAberto}>
+	<aside id="menu-principal" class="sidebar" aria-label="Menu principal">
 		<div class="sidebar__top">
 			<div class="sidebar__logo">
 				<Logo size="md" dark />
+				<button
+					type="button"
+					class="sidebar__fechar"
+					aria-label="Fechar menu"
+					onclick={() => (menuAberto = false)}
+				>
+					<Icon name="x" size={20} />
+				</button>
 			</div>
 
 			<nav class="sidebar__nav">
@@ -181,12 +234,62 @@
 		</div>
 	</aside>
 
+	{#if $isAdmin}
+		<button
+			type="button"
+			class="backdrop"
+			aria-label="Fechar menu"
+			tabindex="-1"
+			onclick={() => (menuAberto = false)}
+		></button>
+	{/if}
+
 	<div class="main">
 		<header class="topbar">
-			<Logo size="sm" />
+			<div class="topbar__inicio">
+				{#if $isAdmin}
+					<button
+						type="button"
+						class="topbar__menu"
+						aria-label="Abrir menu"
+						aria-expanded={menuAberto}
+						aria-controls="menu-principal"
+						onclick={() => (menuAberto = true)}
+					>
+						<Icon name="menu" size={22} />
+					</button>
+				{/if}
+				<Logo size="sm" />
+			</div>
 			<div class="topbar__acoes">
 				<SeletorTema />
-				<Avatar {initials} size={30} />
+				<div class="conta" bind:this={contaEl}>
+					<button
+						type="button"
+						class="conta__gatilho"
+						aria-label="Conta: {$user?.nome ?? ''}"
+						aria-haspopup="true"
+						aria-expanded={contaAberta}
+						aria-controls="menu-conta"
+						onclick={() => (contaAberta = !contaAberta)}
+					>
+						<Avatar {initials} size={30} />
+					</button>
+					{#if contaAberta}
+						<div id="menu-conta" class="conta__menu">
+							{#if $user}
+								<div class="conta__quem">
+									<div class="conta__nome">{$user.nome}</div>
+									<div class="conta__cargo">{cargo}</div>
+								</div>
+							{/if}
+							<button type="button" class="conta__sair" onclick={handleLogout}>
+								<Icon name="logout" size={16} />
+								Sair
+							</button>
+						</div>
+					{/if}
+				</div>
 			</div>
 		</header>
 
@@ -227,6 +330,9 @@
 		flex-direction: column;
 		justify-content: space-between;
 		z-index: 100;
+		/* O menu do admin passa da altura de um celular deitado ou de um notebook baixo. */
+		overflow-y: auto;
+		overscroll-behavior: contain;
 	}
 
 	.sidebar__top {
@@ -235,6 +341,35 @@
 
 	.sidebar__logo {
 		margin-bottom: 1.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.sidebar__fechar {
+		display: none;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		margin: -0.5rem -0.5rem -0.5rem 0;
+		background: none;
+		border: none;
+		border-radius: var(--radius-sm);
+		color: var(--color-sidebar-fg-muted);
+		cursor: pointer;
+	}
+
+	.sidebar__fechar:hover {
+		color: var(--color-sidebar-fg-strong);
+	}
+
+	.backdrop {
+		display: none;
+	}
+
+	:global(body.menu-aberto [data-assistente-rh]) {
+		display: none;
 	}
 
 	.sidebar__nav {
@@ -376,10 +511,106 @@
 		justify-content: space-between;
 	}
 
+	.topbar__inicio {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.topbar__menu {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		margin-left: -0.5rem;
+		background: none;
+		border: none;
+		border-radius: var(--radius-sm);
+		color: var(--color-text);
+		cursor: pointer;
+	}
+
+	.topbar__menu:hover {
+		background: var(--color-bg);
+	}
+
 	.topbar__acoes {
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
+	}
+
+	.conta {
+		position: relative;
+	}
+
+	.conta__gatilho {
+		display: inline-flex;
+		padding: 0;
+		background: none;
+		border: none;
+		border-radius: 50%;
+		cursor: pointer;
+	}
+
+	.conta__gatilho:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
+	}
+
+	.conta__menu {
+		position: absolute;
+		top: calc(100% + 0.5rem);
+		right: 0;
+		z-index: 150;
+		min-width: 13rem;
+		max-width: calc(100vw - 2rem);
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-sm);
+		box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.2);
+		padding: 0.375rem;
+	}
+
+	.conta__quem {
+		padding: 0.5rem 0.625rem 0.625rem;
+		border-bottom: 1px solid var(--color-border);
+		margin-bottom: 0.375rem;
+	}
+
+	.conta__nome {
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--color-text);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.conta__cargo {
+		font-size: 0.75rem;
+		color: var(--color-text-subtle);
+	}
+
+	.conta__sair {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		width: 100%;
+		padding: 0.625rem;
+		background: none;
+		border: none;
+		border-radius: var(--radius-sm);
+		color: var(--color-text);
+		font: inherit;
+		font-size: 0.875rem;
+		cursor: pointer;
+		text-align: left;
+	}
+
+	.conta__sair:hover {
+		background: var(--color-bg);
 	}
 
 	.content {
@@ -429,21 +660,79 @@
 		padding: 0.05rem 0.3rem;
 	}
 
-	@media (max-width: 639px) {
-		.sidebar {
-			display: none;
+	/* Admin: a sidebar vira gaveta, aberta pelo botão de menu da topbar. */
+	@media (max-width: 1023px) {
+		.shell--gaveta .sidebar {
+			width: min(var(--sidebar-w), 85vw);
+			z-index: 210;
+			transform: translateX(-100%);
+			visibility: hidden;
+			transition:
+				transform 0.22s ease,
+				visibility 0s linear 0.22s;
 		}
-		.main {
+		.shell--gaveta.is-aberto .sidebar {
+			transform: none;
+			visibility: visible;
+			transition: transform 0.22s ease;
+			box-shadow: 0 0 2rem rgba(0, 0, 0, 0.3);
+		}
+		.shell--gaveta .sidebar__fechar {
+			display: inline-flex;
+		}
+		.shell--gaveta .backdrop {
+			display: block;
+			position: fixed;
+			inset: 0;
+			z-index: 200;
+			border: none;
+			padding: 0;
+			background: var(--color-overlay);
+			opacity: 0;
+			pointer-events: none;
+			transition: opacity 0.22s ease;
+		}
+		.shell--gaveta.is-aberto .backdrop {
+			opacity: 1;
+			pointer-events: auto;
+		}
+		.shell--gaveta .main {
 			margin-left: 0;
 		}
-		.topbar {
+		.shell--gaveta .topbar {
 			display: flex;
+			position: sticky;
+			top: 0;
+			z-index: 90;
 		}
+	}
+
+	@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+		.shell--gaveta .sidebar,
+		.shell--gaveta.is-aberto .sidebar,
+		.shell--gaveta .backdrop {
+			transition: none;
+		}
+	}
+
+	@media (max-width: 639px) {
 		.content {
 			padding: 1rem;
+		}
+		/* Colaborador: sidebar some e a navegação vai para a bottom-nav. */
+		.shell:not(.shell--gaveta) .sidebar {
+			display: none;
+		}
+		.shell:not(.shell--gaveta) .main {
+			margin-left: 0;
+		}
+		.shell:not(.shell--gaveta) .topbar {
+			display: flex;
+		}
+		.shell:not(.shell--gaveta) .content {
 			padding-bottom: 5rem;
 		}
-		.bottom-nav {
+		.shell:not(.shell--gaveta) .bottom-nav {
 			display: flex;
 		}
 	}

@@ -200,8 +200,8 @@
 			</div>
 		{/if}
 
-		<div class="tabela-wrap">
-			<table class="tabela">
+		<div class="tabela-wrap tabela-cartoes-wrap">
+			<table class="tabela tabela-cartoes">
 				<thead>
 					<tr>
 						<th>Colaborador</th>
@@ -214,18 +214,24 @@
 				<tbody>
 					{#each linhas as l (l.colaboradorId)}
 						<tr>
-							<td>
-								<button type="button" class="link" onclick={() => abrirExtrato(l)}>{l.nome}</button>
-								<span class="sub">{l.departamento ?? 'Sem departamento'}</span>
+							<td class="cartao-titulo">
+								<div>
+									<button type="button" class="link" onclick={() => abrirExtrato(l)}
+										>{l.nome}</button
+									>
+									<span class="sub">{l.departamento ?? 'Sem departamento'}</span>
+								</div>
 							</td>
-							<td class="num pos">{l.atual.creditoMin ? saldo(l.atual.creditoMin) : '—'}</td>
-							<td class="num neg">
+							<td class="num pos" data-label="Créditos"
+								>{l.atual.creditoMin ? saldo(l.atual.creditoMin) : '—'}</td
+							>
+							<td class="num neg" data-label="Débitos">
 								{l.atual.debitoMin ? formatHoursMinutes(-l.atual.debitoMin) : '—'}
 							</td>
-							<td class="num neg">
+							<td class="num neg" data-label="Folgas">
 								{l.atual.folgaMin ? formatHoursMinutes(-l.atual.folgaMin) : '—'}
 							</td>
-							<td class="col-saldo">
+							<td class="col-saldo" data-label="Saldo do ciclo">
 								<!-- Valor e barra na mesma linha: o número fica na altura dos outros. -->
 								<div class="saldo-linha">
 									<strong class:pos={l.atual.saldoMin > 0} class:neg={l.atual.saldoMin < 0}>
@@ -526,6 +532,14 @@
 	.saldo-linha .barra {
 		flex: 1;
 		margin-bottom: 0;
+	}
+
+	/* No cartão (celular) o saldo divide a linha com o rótulo. */
+	@media (max-width: 639px) {
+		.saldo-linha {
+			flex: 1;
+			max-width: 15rem;
+		}
 	}
 
 	/* Barra centrada no zero: crédito para a direita, débito para a esquerda. */

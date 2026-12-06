@@ -253,6 +253,119 @@ textarea:focus {
 	--assistente-sugestao-fundo: var(--color-primary-soft);
 	--assistente-sugestao-texto: var(--color-primary-soft-fg);
 	--assistente-fonte: 'DM Sans', system-ui, sans-serif;
-	/* No celular, acima do bottom-nav do AppShell. */
-	--assistente-inferior-mobile: 5rem;
+	/* O chat é só do admin, que no celular navega pela gaveta, sem bottom-nav. */
+	--assistente-inferior-mobile: 1rem;
+}
+
+/*
+ * Tabela que vira cartões no celular (< 640px): cada linha é um cartão e cada célula
+ * uma linha "rótulo · valor", com o rótulo vindo de `data-label` na <td>.
+ *   table.tabela-cartoes      a tabela; o contêiner leva .tabela-cartoes-wrap
+ *   td.cartao-titulo          célula de cabeçalho do cartão (nome), sem rótulo
+ *   td.cartao-acoes           botões, alinhados à direita no pé do cartão
+ *   thead.cartoes-ordem       o cabeçalho vira a fileira de botões de ordenação
+ *                             (só os <th> com botão aparecem); sem ela, some
+ * O :is(..., #_) dá especificidade de id: o CSS escopado das páginas (classe + hash
+ * do Svelte) venceria uma classe só, e não se quer !important em cada regra.
+ */
+@media (max-width: 639px) {
+	:is(.tabela-cartoes-wrap, #_) {
+		overflow: visible;
+		border: none;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	:is(table.tabela-cartoes, #_),
+	:is(table.tabela-cartoes, #_) > tbody,
+	:is(table.tabela-cartoes, #_) > tbody > tr,
+	:is(table.tabela-cartoes, #_) > tbody > tr > td {
+		display: block;
+		width: 100%;
+	}
+
+	:is(table.tabela-cartoes, #_) > thead:not(.cartoes-ordem) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	:is(table.tabela-cartoes, #_) > thead.cartoes-ordem,
+	:is(table.tabela-cartoes, #_) > thead.cartoes-ordem > tr {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		background: none;
+	}
+
+	:is(table.tabela-cartoes, #_) > thead.cartoes-ordem {
+		margin-bottom: 0.75rem;
+	}
+
+	:is(table.tabela-cartoes, #_) > thead.cartoes-ordem > tr::before {
+		content: 'Ordenar:';
+		font-size: 0.8125rem;
+		color: var(--color-text-subtle);
+	}
+
+	:is(table.tabela-cartoes, #_) > thead.cartoes-ordem th {
+		display: none;
+	}
+
+	:is(table.tabela-cartoes, #_) > thead.cartoes-ordem th:has(button) {
+		display: block;
+		padding: 0.25rem 0.625rem;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-pill);
+		background: var(--color-surface);
+	}
+
+	:is(table.tabela-cartoes, #_) > tbody > tr {
+		margin-bottom: 0.75rem;
+		padding: 0.75rem 1rem;
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-md);
+	}
+
+	:is(table.tabela-cartoes, #_) > tbody > tr > td {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.375rem 0;
+		border: none;
+		text-align: right;
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+
+	:is(table.tabela-cartoes, #_) > tbody > tr > td[data-label]::before {
+		content: attr(data-label);
+		flex-shrink: 0;
+		text-align: left;
+		/* A célula pode ser .mono (hash, NSR); o rótulo segue a fonte do texto. */
+		font-family: 'DM Sans', sans-serif;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--color-text-subtle);
+	}
+
+	:is(table.tabela-cartoes, #_) > tbody > tr > td.cartao-titulo {
+		justify-content: flex-start;
+		text-align: left;
+		padding-bottom: 0.625rem;
+		margin-bottom: 0.25rem;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	:is(table.tabela-cartoes, #_) > tbody > tr > td.cartao-acoes {
+		justify-content: flex-end;
+		padding-top: 0.625rem;
+	}
 }

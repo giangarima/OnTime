@@ -210,8 +210,8 @@
 
 		<!-- Tabela de colaboradores -->
 	{:else}
-		<div class="tabela-wrapper">
-			<table class="tabela">
+		<div class="tabela-wrapper tabela-cartoes-wrap">
+			<table class="tabela tabela-cartoes">
 				<thead>
 					<tr>
 						<th>Colaborador</th>
@@ -224,7 +224,7 @@
 				<tbody>
 					{#each visiveis as colaborador (colaborador.id)}
 						<tr>
-							<td>
+							<td class="cartao-titulo">
 								<div class="colaborador-info">
 									<div class="avatar" aria-hidden="true">{iniciais(colaborador.nome)}</div>
 									<div>
@@ -237,17 +237,20 @@
 									</div>
 								</div>
 							</td>
-							<td>
-								<span class="colaborador-cargo">{colaborador.cargo}</span>
-								<span class="colaborador-depto">{colaborador.departamento?.nome ?? '—'}</span>
+							<td data-label="Cargo">
+								<div>
+									<span class="colaborador-cargo">{colaborador.cargo}</span>
+									<span class="colaborador-depto">{colaborador.departamento?.nome ?? '—'}</span>
+								</div>
 							</td>
-							<td class="td-data">{formatarData(colaborador.dataAdmissao)}</td>
-							<td>
+							<td class="td-data" data-label="Admissão">{formatarData(colaborador.dataAdmissao)}</td
+							>
+							<td data-label="Status">
 								<span class="badge {statusConfig[colaborador.status].classe}">
 									{statusConfig[colaborador.status].label}
 								</span>
 							</td>
-							<td class="td-acoes">
+							<td class="td-acoes cartao-acoes">
 								<Button variant="outline" size="sm" onclick={() => abrirEdicao(colaborador)}>
 									Editar
 								</Button>
