@@ -215,8 +215,8 @@
 			{#if resultado.elos.length === 0}
 				<p class="muted">Nenhuma batida registrada ainda.</p>
 			{:else}
-				<div class="table-wrap">
-					<table>
+				<div class="table-wrap tabela-cartoes-wrap">
+					<table class="tabela-cartoes">
 						<thead>
 							<tr>
 								<th>NSR</th>
@@ -232,15 +232,19 @@
 							{#each resultado.elos as elo, i (elo.nsr)}
 								{@const status = statusElo(i)}
 								<tr class:quebra={elo.nsr === resultado.cadeia.quebraNsr}>
-									<td class="mono">{elo.nsr}</td>
-									<td>{elo.colaborador}</td>
-									<td>{TIPO_LABEL[elo.tipo] ?? elo.tipo}</td>
-									<td class="num">{dataHora(elo.marcadoEm)}</td>
-									<td class="mono" title={elo.hash}>{curto(elo.hash)}</td>
-									<td class="mono" title={elo.hashAnterior ?? 'primeira batida'}>
+									<td class="mono" data-label="NSR">{elo.nsr}</td>
+									<td data-label="Colaborador">{elo.colaborador}</td>
+									<td data-label="Tipo">{TIPO_LABEL[elo.tipo] ?? elo.tipo}</td>
+									<td class="num" data-label="Marcação">{dataHora(elo.marcadoEm)}</td>
+									<td class="mono" data-label="Hash" title={elo.hash}>{curto(elo.hash)}</td>
+									<td
+										class="mono"
+										data-label="Hash anterior"
+										title={elo.hashAnterior ?? 'primeira batida'}
+									>
 										{curto(elo.hashAnterior)}
 									</td>
-									<td class="elo elo--{status}">
+									<td class="elo elo--{status}" data-label="Elo">
 										{#if status === 'ok'}✓{:else if status === 'falha'}✗{:else if status === 'inicio'}início{:else}—{/if}
 									</td>
 								</tr>

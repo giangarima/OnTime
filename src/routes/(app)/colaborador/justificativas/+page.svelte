@@ -177,7 +177,7 @@
 		{#if minhaJustificativas.length === 0}
 			<p class="muted">Nenhuma justificativa enviada.</p>
 		{:else}
-			<table>
+			<table class="tabela-cartoes">
 				<thead>
 					<tr>
 						<th>Data</th>
@@ -189,9 +189,9 @@
 				<tbody>
 					{#each minhaJustificativas as j (j.id)}
 						<tr>
-							<td>{fmt(j.data)}</td>
-							<td>{j.motivo}</td>
-							<td>
+							<td data-label="Data">{fmt(j.data)}</td>
+							<td data-label="Motivo">{j.motivo}</td>
+							<td data-label="Anexo">
 								{#if j.anexoUrl}
 									{#if j.anexoUrl.startsWith('data:image/')}
 										<button
@@ -214,8 +214,15 @@
 									—
 								{/if}
 							</td>
-							<td>
-								<button class="btn-del" type="button" onclick={() => remover(j.id)}> 🗑️ </button>
+							<td class="cartao-acoes">
+								<button
+									class="btn-del"
+									type="button"
+									aria-label="Remover justificativa"
+									onclick={() => remover(j.id)}
+								>
+									🗑️
+								</button>
 							</td>
 						</tr>
 					{/each}

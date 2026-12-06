@@ -453,9 +453,9 @@
 					<h2 class="card-title">Detalhamento</h2>
 				</header>
 
-				<div class="table-wrap">
-					<table>
-						<thead>
+				<div class="table-wrap tabela-cartoes-wrap">
+					<table class="tabela-cartoes">
+						<thead class="cartoes-ordem">
 							<tr>
 								<th>Colaborador</th>
 								{@render th('cumprimento', 'Cumpr.')}
@@ -470,7 +470,7 @@
 							{#each linhasOrdenadas as l (l.colaboradorId)}
 								{@const pct = cumprimento(l.horas, l.horasPrevistas)}
 								<tr>
-									<td>
+									<td class="cartao-titulo">
 										<button
 											type="button"
 											class="cell-name"
@@ -487,25 +487,28 @@
 									</td>
 									<td
 										class="right num"
+										data-label="Cumprimento"
 										title="{formatHoursMinutes(l.horas * 60)} de {formatHoursMinutes(
 											l.horasPrevistas * 60
 										)}"
 									>
 										{#if pct === null}<span class="dash">—</span>{:else}{pct}%{/if}
 									</td>
-									<td class="right">
-										{l.diasTrabalhados}{#if l.diasPrevistos > 0}<span class="previsto"
-												>{` / ${l.diasPrevistos}`}</span
-											>{/if}
+									<td class="right" data-label="Dias trabalhados">
+										<span
+											>{l.diasTrabalhados}{#if l.diasPrevistos > 0}<span class="previsto"
+													>{` / ${l.diasPrevistos}`}</span
+												>{/if}</span
+										>
 									</td>
-									<td class="right">
+									<td class="right" data-label="Faltas">
 										{#if l.faltas > 0}
 											<span class="neg">{l.faltas}</span>
 										{:else}
 											<span class="dash">0</span>
 										{/if}
 									</td>
-									<td class="right">
+									<td class="right" data-label="Em aberto">
 										{#if l.diasEmAberto > 0}
 											<a
 												class="warn"
@@ -519,14 +522,14 @@
 											<span class="dash">0</span>
 										{/if}
 									</td>
-									<td class="right">
+									<td class="right" data-label="Justificadas">
 										{#if l.faltasJustificadas > 0}
 											<span class="warn">{l.faltasJustificadas}</span>
 										{:else}
 											<span class="dash">0</span>
 										{/if}
 									</td>
-									<td>
+									<td data-label="Saldo do mês">
 										<div class="saldo">
 											<div class="saldo__trilha" aria-hidden="true">
 												{#if l.saldo !== 0}
@@ -559,6 +562,7 @@
 <style>
 	.header-actions {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.5rem;
 		align-items: center;
 	}
@@ -796,6 +800,18 @@
 		width: 6.5rem;
 		text-align: right;
 		font-variant-numeric: tabular-nums;
+	}
+
+	/* No cartão (celular) o saldo divide a linha com o rótulo. */
+	@media (max-width: 639px) {
+		.saldo {
+			flex: 1;
+			min-width: 0;
+			max-width: 15rem;
+		}
+		.saldo__valor {
+			width: auto;
+		}
 	}
 
 	a.warn {
